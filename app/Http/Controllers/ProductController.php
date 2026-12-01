@@ -14,10 +14,6 @@ class ProductController extends Controller
         $products = Product::orderBy('id', 'desc')->paginate(10);
 
         return response()->json($products);
-
-        // return Inertia::render('products/Index', [
-        //     'products' => $products,
-        // ]);
     }
 
     // Crear producto
@@ -36,10 +32,6 @@ class ProductController extends Controller
             'message' => 'Producto creado correctamente',
             'data' => $product,
         ], 201);
-
-        // return redirect()
-        //     ->route('products.index')
-        //     ->with('success', 'Producto creado correctamente');
     }
 
     // Consultar producto por ID
@@ -48,10 +40,6 @@ class ProductController extends Controller
         $product = Product::findOrFail($id);
 
         return response()->json($product);
-
-        // return Inertia::render('products/Show', [
-        //     'product' => $product,
-        // ]);
     }
 
     // Actualizar producto
@@ -72,10 +60,6 @@ class ProductController extends Controller
             'message' => 'Producto actualizado correctamente',
             'data' => $product,
         ]);
-
-        // return redirect()->route('products.index')
-        // ->with('success', 'Producto actualizado correctamente');
-
     }
 
     // Eliminar producto
@@ -88,9 +72,5 @@ class ProductController extends Controller
         return response()->json([
             'message' => 'Producto eliminado correctamente',
         ]);
-
-        // return redirect()
-        //     ->route('products.index')
-        //     ->with('success', 'Producto eliminado correctamente');
     }
 }
