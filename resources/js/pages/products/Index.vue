@@ -1,6 +1,7 @@
 
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
+import { ref, onMounted } from 'vue';
 
 interface Product {
     id: number;
@@ -21,15 +22,104 @@ interface Pagination {
     }[];
 }
 
-defineProps<{
-    products: Pagination;
-}>();
+// defineProps<{
+//     products: Pagination;
+// }>();
+// :href="link.url || '#'"
 
-const eliminar = (id: number) => {
-    if (confirm('¿Estás seguro de eliminar este producto?')) {
-        router.delete(`/products/${id}`);
+// const eliminar = (id: number) => {
+//     if (confirm('¿Estás seguro de eliminar este producto?')) {
+//         router.delete(`/products/${id}`);
+//     }
+// };
+
+const eliminar = async (id: number) => {
+    if (!confirm('¿Estás seguro de eliminar este producto?')) {
+        return;
+    }
+
+    try {
+        const response = await fetch(`/api/products/${id}`, {
+            method: 'DELETE',
+            headers: {
+                'Accept': 'application/json',
+            },
+            credentials: 'same-origin',
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || 'Error al eliminar');
+        }
+
+        console.log('Producto eliminado:', data);
+
+        // Actualizar la tabla sin recargar la página
+        products.value.data = products.value.data.filter(
+            product => product.id !== id
+        );
+
+    } catch (error) {
+        console.error('Error al eliminar:', error);
     }
 };
+
+const loading = ref(false);
+const error = ref<string | null>(null);
+
+const products = ref<Pagination>({
+    data: [],
+    current_page: 1,
+    last_page: 1,
+    links: []
+});
+
+const cargarProductos = async (url = '/api/products') => {
+    loading.value = true;
+    error.value = null;
+
+    try {
+        const response = await fetch(url, {
+            method: 'GET',
+            headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/json'
+            },
+            credentials: 'same-origin'
+        });
+
+        if (!response.ok) {
+            throw new Error(`Error al consultar productos: ${response.status}`);
+        }
+
+        const data: Pagination = await response.json();
+
+        console.log('data', data);
+        
+
+        products.value = data;
+
+    } catch (e) {
+        error.value = e instanceof Error
+            ? e.message
+            : 'Error al cargar productos';
+
+    } finally {
+        loading.value = false;
+    }
+};
+
+onMounted(() => {
+    cargarProductos();
+});
+
+const cambiarPagina = (url: string | null) => {
+    if (url) {
+        cargarProductos(url);
+    }
+};
+
 </script>
 
 <template>
@@ -149,7 +239,8 @@ const eliminar = (id: number) => {
                     <Link
                         v-for="(link, index) in products.links"
                         :key="index"
-                        :href="link.url || '#'"
+                        @click="cambiarPagina(link.url)"
+                        :disabled="!link.url || loading"
                         v-html="link.label"
                         :class="[
                             'rounded-md px-3 py-2 text-sm',

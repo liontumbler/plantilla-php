@@ -21,21 +21,59 @@ const form = useForm({
     activo: Boolean(props.product.activo),
 });
 
-const actualizar = async () => {
-    form.put(`/products/${props.product.id}`, {
-        onSuccess: (page) => {
-            console.log('Actualización exitosa');
-            console.log('Respuesta:', page);
-            router.visit('/products');
-        },
-        onError: (errors) => {
-            console.log('Errores:', errors);
-        },
-        onFinish: () => {
-            console.log('Petición finalizada');
-        },
-    });
+// const actualizar = async () => {
+//     form.put(`/products/${props.product.id}`, {
+//         onSuccess: (page) => {
+//             console.log('Actualización exitosa');
+//             console.log('Respuesta:', page);
+//             router.visit('/products');
+//         },
+//         onError: (errors) => {
+//             console.log('Errores:', errors);
+//         },
+//         onFinish: () => {
+//             console.log('Petición finalizada');
+//         },
+//     });
     
+// };
+
+const actualizar = async () => {
+    try {
+        const response = await fetch(`/api/products/${props.product.id}`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+            },
+            credentials: 'same-origin',
+            body: JSON.stringify({
+                nombre: form.nombre,
+                descripcion: form.descripcion,
+                precio: form.precio,
+                activo: form.activo,
+            }),
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            if (response.status === 422) {
+                console.log('Errores de validación:', data.errors);
+                return;
+            }
+
+            throw new Error(data.message || 'Error al actualizar producto');
+        }
+
+        console.log('Actualización exitosa');
+        console.log('Respuesta:', data);
+
+        router.visit('/products');
+
+    } catch (error) {
+        console.error('Error:', error);
+    }
 };
 </script>
 

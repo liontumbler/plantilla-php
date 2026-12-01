@@ -9,20 +9,58 @@ const form = useForm({
     activo: true,
 });
 
-const guardar = () => {
-    form.post('/products', {
-        onSuccess: (page) => {
-            console.log('Creación exitosa');
-            console.log('Respuesta:', page);
-            router.visit('/products');
-        },
-        onError: (errors) => {
-            console.log('Errores:', errors);
-        },
-        onFinish: () => {
-            console.log('Petición finalizada');
-        },
-    });
+// const guardar = () => {
+//     form.post('/products', {
+//         onSuccess: (page) => {
+//             console.log('Creación exitosa');
+//             console.log('Respuesta:', page);
+//             router.visit('/products');
+//         },
+//         onError: (errors) => {
+//             console.log('Errores:', errors);
+//         },
+//         onFinish: () => {
+//             console.log('Petición finalizada');
+//         },
+//     });
+// };
+
+const guardar = async () => {
+    try {
+        const response = await fetch('/api/products', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+            },
+            credentials: 'same-origin',
+            body: JSON.stringify({
+                nombre: form.nombre,
+                descripcion: form.descripcion,
+                precio: form.precio,
+                activo: form.activo,
+            }),
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            if (response.status === 422) {
+                console.log('Errores de validación:', data.errors);
+                return;
+            }
+
+            throw new Error(data.message || 'Error al crear producto');
+        }
+
+        console.log('Creación exitosa');
+        console.log('Respuesta:', data);
+
+        router.visit('/products');
+
+    } catch (error) {
+        console.error('Error:', error);
+    }
 };
 </script>
 
