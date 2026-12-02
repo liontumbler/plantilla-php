@@ -46,7 +46,8 @@ const actualizar = async () => {
                 'Content-Type': 'application/json',
                 'Accept': 'application/json',
             },
-            credentials: 'same-origin',
+            // credentials: 'same-origin',
+            credentials: 'include',
             body: JSON.stringify({
                 nombre: form.nombre,
                 descripcion: form.descripcion,

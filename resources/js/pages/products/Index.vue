@@ -44,7 +44,8 @@ const eliminar = async (id: number) => {
             headers: {
                 'Accept': 'application/json',
             },
-            credentials: 'same-origin',
+            // credentials: 'same-origin',
+            credentials: 'include',
         });
 
         const data = await response.json();
@@ -86,7 +87,8 @@ const cargarProductos = async (url = '/api/products') => {
                 'Accept': 'application/json',
                 'Content-Type': 'application/json'
             },
-            credentials: 'same-origin'
+            // credentials: 'same-origin'
+            credentials: 'include',
         });
 
         if (!response.ok) {
